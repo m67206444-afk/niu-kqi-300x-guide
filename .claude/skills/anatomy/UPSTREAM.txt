@@ -1,0 +1,5 @@
+Source: https://github.com/wheresryan22/anatomy
+Commit: 1482e8469b0a9e0d8cc18ea2740a01423d29ae80
+Installed: 2026-11-27
+Excluded: .git, .github (upstream CI and issue templates)
+License: MIT (see LICENSE)
