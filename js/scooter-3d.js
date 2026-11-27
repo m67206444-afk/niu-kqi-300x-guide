@@ -5,6 +5,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
 import {$, $$, S, hooks, nav, store, toast, modeTag} from './core.js';
 import {HOTSPOTS} from './data-kqi300x.js';
+import {buildDeckRear, DECK} from './scooter-parts/part1-deck-rear.js';
 
 const DRACO_PATH = 'https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/libs/draco/gltf/';
 const MANIFEST = 'models/manifest.json'; // {"glb": "kqi300x.glb"} enables a repo model; null = procedural
@@ -131,47 +132,17 @@ export function init3D(){
  const sc = new THREE.Group(); scene.add(sc);
  const R = .1335, FX = .45, RX = -.43, RAKE = .2618, FOLD_MAX = 1.68;
 
- /* ---------- 1. one-piece body: deck + swan neck + raised tail that wraps the rear wheel ----------
-    Side profile from the side photos. Extrusion caps (= the two sides) get the titanium-grey panel,
-    the extruded outline (top, front of the neck, underside) is black — exactly the photos' two-tone look. */
- {const s = new THREE.Shape();
-  s.moveTo(-.575, .19);                                     // inner foot of the rear drop (behind the tyre)
-  s.lineTo(-.595, .19);
-  s.lineTo(-.595, .272);
-  s.quadraticCurveTo(-.595, .312, -.56, .312);              // rounded rear top edge (reflector sits here)
-  s.lineTo(-.35, .302);                                     // tail top over the rear wheel
-  s.bezierCurveTo(-.30, .30, -.26, .155, -.19, .155);       // steep curved ramp down to the deck
-  s.lineTo(.17, .155);                                      // flat standing deck
-  s.bezierCurveTo(.25, .155, .30, .30, .32, .50);           // swan neck, rear edge, up into the head tube
-  s.lineTo(.385, .47);
-  s.bezierCurveTo(.36, .36, .33, .16, .21, .09);            // swan neck, front edge, back down to the deck
-  s.lineTo(-.235, .09);                                     // deck underside
-  s.bezierCurveTo(-.275, .09, -.29, .19, -.305, .245);      // ramp underside, clear of the tyre
-  s.quadraticCurveTo(-.318, .284, -.35, .284);
-  s.lineTo(-.55, .288);                                     // tail underside (≥ 2 cm above the tyre)
-  s.quadraticCurveTo(-.575, .288, -.575, .265);
-  s.closePath();
-  add(sc, ext(s, .16, .01, 4, 48, .006), [mat.panel, mat.shell]);
-  const pad = flat(ext(rr(.36, .13, .03), .002, 0)); add(sc, pad, mat.deck, V(-.01, .1625, 0));         // black grip, MAKE LIFE ELECTRIC
-  add(sc, flat(ext(rr(.42, .024, .01), .11, .006)), mat.satin, V(-.02, .078, 0));                       // battery belly
-  // tail details: red V chevron, black fold-latch hook, niu logo, red reflector / brake light, mud flap
-  const ch = new THREE.Shape(); ch.moveTo(-.02, .05); ch.lineTo(.024, 0); ch.lineTo(-.02, -.05); ch.lineTo(-.03, -.042); ch.lineTo(.01, 0); ch.lineTo(-.03, .042);
-  add(sc, flat(ext(ch, .002, 0)), mat.red, V(-.38, .3105, 0), null, false);
-  add(sc, ext(rr(.034, .016, .006), .03, .003), mat.satin, V(-.42, .318, 0));
-  topDecal(sc, .075, .028, mat.logoW, V(-.505, .318, 0));
-  const refl = add(sc, ext(rr(.014, .032, .006), .11, .004), mat.tailL, V(-.6, .285, 0)); refl.rotation.z = -.35;
-  add(sc, ext(rr(.006, .11, .003), .1, .002), mat.satin, V(-.588, .136, 0));
+ /* ---------- PART 1 (js/scooter-parts/part1-deck-rear.js): deck, raised tail, rear fender, arms, kickstand ---------- */
+ const P1 = buildDeckRear({THREE, V, add, ext, rr, flat, tube, topDecal, mat, parent:sc});
+ mat.tailL = P1.tailLight;
+ {
+  // TEMPORARY swan neck (deck → head tube) until part 4 is rebuilt; same two-tone materials as the deck
+  const s = new THREE.Shape(); s.moveTo(.12, .09); s.lineTo(.12, .155);
+  s.bezierCurveTo(.25, .155, .30, .30, .32, .50); s.lineTo(.385, .47); s.bezierCurveTo(.36, .36, .33, .16, .21, .09); s.closePath();
+  add(sc, ext(s, DECK.width, .009, 4, 48, .006), [P1.panel, P1.shell]);
  }
- const tailPos = V(-.61, .285, 0);
  const tailGlow = new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex, color:0xff2236, blending:THREE.AdditiveBlending, depthWrite:false, transparent:true, opacity:0}));
- tailGlow.scale.set(.2, .14, 1); tailGlow.position.copy(tailPos); sc.add(tailGlow);
-
- /* ---------- 2. rear: black arms to the hub-motor axle, bulky axle caps with orange side reflectors ---------- */
- {const s = new THREE.Shape(); s.moveTo(-.21, .102); s.lineTo(-.25, .088); s.lineTo(-.42, .112); s.quadraticCurveTo(-.458, .1335, -.42, .155); s.lineTo(-.29, .142); s.closePath();
-  [.058, -.058].forEach(z => {add(sc, ext(s, .01, .002), mat.satin, V(0, 0, z));
-   add(sc, ext(rr(.05, .036, .012), .028, .004), mat.satin, V(RX, R, z > 0 ? .078 : -.078));
-   add(sc, ext(rr(.03, .014, .004), .003, .001), mat.orange, V(RX - .004, R, z > 0 ? .0945 : -.0945))})}
- tube(sc, [V(.03, .084, -.086), V(-.05, .074, -.09), V(-.15, .07, -.09)], .0058, mat.alu, 16, 8);    // kickstand (left, folded)
+ tailGlow.scale.set(.2, .14, 1); tailGlow.position.copy(P1.tailGlowPos); sc.add(tailGlow);
 
  /* ---------- 3. wheels: fat smooth tyre (tread only in maps), black rim + red lip stripe, silver split spokes ---------- */
  function wheel(x, rear, name, discZ){
@@ -372,6 +343,7 @@ export function init3D(){
   dash:() => ({t:glb.on ? bbPoint([.82, .97, .5]) : W(screen), r:.56, th:-1.35, ph:.82}),
   halo:() => ({t:glb.on ? bbPoint([.97, .72, .5]) : st.localToWorld(HP.clone()), r:.78, th:1.15, ph:1.42}),
   susp:() => ({t:glb.on ? bbPoint([.92, .22, .5]) : axis.localToWorld(V(0, .2, 0)), r:.92, th:2.25, ph:1.36}),
+  deck:() => ({t:glb.on ? bbPoint([.3, .3, .5]) : V(-.2, .2, 0), r:1.25, th:-.75, ph:1.12}),
   fold:() => ({t:glb.on ? bbPoint([.8, .4, .5]) : V(0, .4, 0), r:1.75, th:.4, ph:1.2})};
  const ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3)/2;
  function flyTo(to, dur = 1100){const d = ((to.th - C.th + PI) % (PI*2) + PI*2) % (PI*2) - PI; C.tw = {t0:performance.now(), dur, from:{t:C.t.clone(), r:C.r, th:C.th, ph:C.ph}, to:{...to, th:C.th + d}}; C.vth = C.vph = 0}

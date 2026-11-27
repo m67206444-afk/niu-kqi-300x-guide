@@ -17,6 +17,7 @@ If a change would break a rule, change the plan, not the rule.
 | `js/core.js` | Shared state `S`, hooks (`state`, `model`, `theme`, `view`, `fold`), helpers, `nav.setCam` |
 | `js/data-kqi300x.js` | Every number and every Hebrew string about the scooter (specs, codes, hotspot texts) |
 | `css/styles.css` | All styles. Simulator section is marked `/* ===== SIMULATOR ===== */` |
+| `js/scooter-parts/partN-*.js` | The model, rebuilt part by part (1 deck+rear ✅, 2 wheels, 3 front suspension, 4 neck+stem+fold, 5 cockpit+halo). Each part gets owner approval before the next one starts |
 | `js/ble-niu.js` | Web Bluetooth live mode + GATT diagnostics (see §7) |
 | `models/manifest.json` + `models/*.glb` | Optional real model; `"glb": null` = procedural model |
 

@@ -19,7 +19,9 @@ index.html            markup of all 6 views + import map
 css/styles.css        all styles (tokens on :root, light/dark)
 js/core.js            shared state S, hooks/emit, helpers ($, store, toast, beep), nav
 js/data-kqi300x.js    every number and Hebrew text about the scooter
-js/scooter-3d.js      Three.js studio + procedural KQi 300X + GLB loader/calibration
+js/scooter-3d.js      Three.js studio, camera, hotspots, GLB loader/calibration
+js/scooter-parts/     the KQi 300X model, one module per part (built and approved one at a time)
+js/ble-niu.js         Web Bluetooth live mode + GATT diagnostics
 js/charts-d3.js       D3 charts and gauges (Care tab)
 js/app.js             dashboard, controls, physics, tabs, routing, boot
 models/               optional kqi300x.glb (see models/README.md)
