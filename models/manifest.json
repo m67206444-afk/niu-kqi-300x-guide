@@ -1,0 +1,4 @@
+{
+  "glb": null,
+  "_help": "To use a real model: put the file in this folder and set \"glb\" to its file name, e.g. \"kqi300x.glb\"."
+}
