@@ -25,6 +25,8 @@ js/ble-niu.js         Web Bluetooth live mode + GATT diagnostics
 js/charts-d3.js       D3 charts and gauges (Care tab)
 js/app.js             dashboard, controls, physics, tabs, routing, boot
 models/               optional kqi300x.glb (see models/README.md)
+anatomy/              isometric anatomy figure (skill `anatomy`): parts.mjs geometry, live.js model,
+                      build.mjs → index.html / index-light.html. Rebuild: node anatomy/build.mjs [--light]
 ```
 
 ## Check before declaring done
