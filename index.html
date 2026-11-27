@@ -114,6 +114,26 @@
     </div>
    </div>
 
+   <section class="ble card" aria-labelledby="bleH">
+    <div class="ble-head"><h3 id="bleH"><svg class="i"><use href="#i-bt"/></svg>חיבור לקורקינט</h3><span class="ble-pill off" id="bleState" role="status">מנותק · סימולציה</span></div>
+    <p class="src" id="bleMsg"></p>
+    <div class="ble-btns">
+     <button type="button" class="btn" id="bleConnect"><svg class="i"><use href="#i-bt"/></svg>חבר לקורקינט (Bluetooth)</button>
+     <button type="button" class="btn ghost" id="bleScanAll">סרוק את כל התקני ה-BLE בסביבה</button>
+     <button type="button" class="btn ghost" id="bleDisconnect" hidden>ניתוק וחזרה לסימולציה</button>
+    </div>
+    <details class="ble-diag" id="bleDiag" hidden>
+     <summary>אבחון Bluetooth / סורק GATT</summary>
+     <p class="src"><b id="bleDevice"></b></p>
+     <p class="src">קריאה והאזנה בלבד — האפליקציה <b>לא שולחת פקודות</b> לבקר. פקודות שליטה (נעילה, אורות, מצבים, הגבלת מהירות) עוברות בפרוטוקול פנימי ומאומת של NIU ודורשות תיעוד רשמי.</p>
+     <div id="bleGatt" class="gatt"></div>
+     <h4>נתונים גולמיים בזמן אמת (HEX | ASCII)</h4>
+     <pre id="bleLog" class="ble-log" dir="ltr">—</pre>
+     <button type="button" class="btn ghost" id="bleCopy">העתק דוח GATT מלא</button>
+     <textarea id="bleReport" class="ble-report" dir="ltr" rows="8" hidden aria-label="דוח GATT"></textarea>
+    </details>
+   </section>
+
    <div class="ctrl">
     <button type="button" id="bL" aria-label="איתות שמאלה"><svg class="i"><use href="#i-left"/></svg>איתות שמאל</button>
     <div class="pwr-wrap">

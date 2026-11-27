@@ -2,6 +2,7 @@
 import {$, $$, esc, store, toast, beep, hooks, emit, nav, S, M, modeObj, capOf, rangeOf, cap, modeTag, tg} from './core.js';
 import * as D from './data-kqi300x.js';
 import {initCharts} from './charts-d3.js';
+import {initBLE} from './ble-niu.js';
 
 const setLog = html => $('#log').innerHTML = html;
 
@@ -46,7 +47,7 @@ function renderExplain(){
 
 /* ================= ACTIONS ================= */
 function powerOn(){if(S.on) return; S.on = true; beep(1400, .07, 2); setLog('<b>הקורקינט דלוק.</b> סמל הבלוטות׳ מהבהב עד שתצמדו לאפליקציה.'); renderDash()}
-function powerOff(){if(!S.on) return; S.on = false; S.thr = false; S.light = false; S.blink = null; beep(700, .12); setLog('<b>כבוי.</b> החזקה ארוכה מכבה את הקורקינט.'); renderDash()}
+function powerOff(){if(!S.on) return; if(S.live){toast('במצב חי הקורקינט נשלט מהכפתור האמיתי'); return} S.on = false; S.thr = false; S.light = false; S.blink = null; beep(700, .12); setLog('<b>כבוי.</b> החזקה ארוכה מכבה את הקורקינט.'); renderDash()}
 function shortPresses(n){
  if(!S.on) return;
  if(S.mode === 'ped'){S.mode = S.prevMode; beep(); setLog('<b>יציאה ממצב הולך רגל.</b> חזרה ל' + modeObj(S.mode).he + '.'); return renderDash()}
@@ -110,7 +111,7 @@ function physics(now){
  else if(S.brake){S.speed = Math.max(0, S.speed - 15*dt); if(S.on && S.speed > 2) S.batt = Math.min(100, S.batt + .002)}
  else S.speed = Math.max(0, S.speed - (S.app.regen === 'strong' ? 1.5 + S.speed*.05 : .6 + S.speed*.03)*dt);
  if(S.speed > 0){const dm = S.speed/3.6*dt; S.dist += dm;
-  if(S.on && S.thr) S.batt = Math.max(0, S.batt - (100/rangeOf(S.mode))*dm/1000*40); // ×40 so the drop is visible in the demo
+  if(S.on && S.thr && !S.live) S.batt = Math.max(0, S.batt - (100/rangeOf(S.mode))*dm/1000*40); // ×40 so the drop is visible in the demo
   if(S.on && !S.activated && S.dist >= 200){S.activated = true; beep(1500, .08, 3); toast('רכבתם 200 מ׳ — מגבלת 15 קמ״ש הוסרה'); setLog('<b>הקורקינט הופעל.</b> עכשיו אפשר להחליף מצבים בלחיצה קצרה.')}}
  if(S.thr && S.on && S.speed >= 4 && blocked && now - S.hintKick > 3000){S.hintKick = now; toast('קוד ' + S.err + ': המנוע מושבת בהדגמה עד ניקוי התקלה')}
  if(Math.round(v0) !== Math.round(S.speed) || now - dashT > 1000){dashT = now; renderDash()}
@@ -198,6 +199,7 @@ if(store.get('kqi-labels', true) === false){$('#lblTgl').setAttribute('aria-pres
 go((location.hash || '#sim').slice(1));
 renderDash();
 try{initCharts()}catch(e){console.warn('charts init failed', e)}
+try{initBLE()}catch(e){console.warn('BLE init failed', e)}
 let render3D = null;
 const fail3D = e => {console.warn('3D init failed', e); $('#fallback3d').style.display = 'grid'; $('#loading3d').classList.add('done')};
 import('./scooter-3d.js').then(m => {try{render3D = m.init3D()}catch(e){fail3D(e)}}).catch(fail3D);

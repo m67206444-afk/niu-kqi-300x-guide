@@ -184,6 +184,34 @@ p{margin:0 0 10px}
 .combo div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;align-items:center;background:var(--bg2);border-radius:14px;padding:10px 12px}
 .taps{display:flex;gap:4px}.taps i{width:10px;height:10px;border-radius:50%;background:var(--red)}.taps i.long{width:34px;border-radius:6px}
 
+/* ===== BLUETOOTH ===== */
+.dash.live::before{content:"LIVE";position:absolute;top:10px;left:12px;z-index:2;font:800 11px Rubik,sans-serif;letter-spacing:.8px;color:#0b0d10;background:#3ddc84;padding:3px 7px;border-radius:6px}
+.ble{margin-top:12px;display:grid;gap:10px}
+.ble-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ble-head h3{display:flex;align-items:center;gap:8px;margin:0}
+.ble-head h3 svg{color:var(--led)}
+.ble-pill{font-size:13px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--bg3);color:var(--ink2)}
+.ble-pill.connecting{color:var(--warn);background:color-mix(in srgb,var(--warn) 16%,transparent)}
+.ble-pill.live{color:var(--good);background:color-mix(in srgb,var(--good) 16%,transparent)}
+.ble-pill.unsupported{color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
+.ble .src{margin:0}
+.ble-btns{display:flex;flex-wrap:wrap;gap:8px}
+.ble-btns .btn{flex:1 1 220px}
+.ble-btns .btn:disabled{opacity:.5}
+.ble-diag{background:var(--bg);border-radius:14px;padding:0 12px}
+.ble-diag summary{min-height:48px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+.ble-diag[open]{padding-bottom:12px}
+.ble-diag h4{margin:12px 0 6px;font-size:14px}
+.gatt{display:grid;gap:8px;margin-top:8px}
+.gatt-s{background:var(--bg2);border-radius:12px;padding:8px 10px;font-size:13px}
+.gatt-s ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
+.gatt-s li{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
+.gatt-s em{font-style:normal;color:var(--red-ink);font-weight:600}
+.gatt code,.ble-log{font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;direction:ltr;unicode-bidi:isolate;overflow-wrap:anywhere}
+.gatt .raw{flex-basis:100%;display:grid;gap:2px;background:var(--bg);border-radius:8px;padding:4px 8px}
+.ble-log{margin:0;max-height:220px;overflow:auto;background:#0b0d10;color:#9fe6b8;border-radius:10px;padding:10px;white-space:pre}
+.ble-report{width:100%;margin-top:8px;font:12px ui-monospace,monospace;border-radius:10px;border:1px solid var(--line);background:var(--bg2);padding:8px}
+
 /* ===== ABOUT & APP ===== */
 .hero-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:6px 0 18px}
 .hs-stat{background:var(--bg2);border-radius:18px;padding:12px 14px;display:grid;gap:2px}

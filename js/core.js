@@ -22,7 +22,7 @@ export function beep(f = 1200, d = .08, n = 1){
 }
 
 // tiny event bus: state (any sim change), model (settings changed), theme, view, fold
-export const hooks = {state:[], model:[], theme:[], view:[], fold:[]};
+export const hooks = {state:[], model:[], theme:[], view:[], fold:[], live:[]};
 export const emit = (k, ...a) => hooks[k].forEach(f => {try{f(...a)}catch(e){console.warn(e)}});
 
 // navigation bridge — filled in by app.js (go) and scooter-3d.js (setCam)
@@ -30,7 +30,7 @@ export const nav = {go: () => {}, setCam: () => {}, curView: ''};
 
 /* ---------- simulator state ---------- */
 export const S = {on:false, mode:'eco', prevMode:'eco', unit:'kmh', light:false, speed:0, batt:78, paired:false, activated:false, dist:0,
- thr:false, brake:false, blink:null, folded:false, err:null, hintKick:0,
+ thr:false, brake:false, blink:null, folded:false, err:null, hintKick:0, live:false,
  app: store.get('kqi-app', {dynMax:38, regen:'strong', zero:false, limit80:false})};
 
 export const M = () => M300;

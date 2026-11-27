@@ -17,6 +17,7 @@ If a change would break a rule, change the plan, not the rule.
 | `js/core.js` | Shared state `S`, hooks (`state`, `model`, `theme`, `view`, `fold`), helpers, `nav.setCam` |
 | `js/data-kqi300x.js` | Every number and every Hebrew string about the scooter (specs, codes, hotspot texts) |
 | `css/styles.css` | All styles. Simulator section is marked `/* ===== SIMULATOR ===== */` |
+| `js/ble-niu.js` | Web Bluetooth live mode + GATT diagnostics (see §7) |
 | `models/manifest.json` + `models/*.glb` | Optional real model; `"glb": null` = procedural model |
 
 Three.js is **r147**, loaded as an ES module through the import map in `index.html`
@@ -50,8 +51,11 @@ Animated parts (must stay named so the mirror copy can sync): `wR`, `wF` (wheel 
   two cool rim boxes, warm fill, thin back kicker) baked with `PMREMGenerator.fromScene`. No external HDR files.
 - Lights: weak hemisphere, one shadow-casting key (soft PCF shadows), **two rim lights**, faint fill.
 - Background: **dark only**, `#090a0d` → `#15171d` radial (CSS on `.stage-wrap`, canvas is transparent).
-- Floor: dark graphite satin (`MeshPhysicalMaterial`, clearcoat), radial alpha fade so it melts into
-  the background. **No light-grey floor and no visible horizon line, ever.**
+- Floor: **unlit** `MeshBasicMaterial` with a graphite radial gradient + radial alpha fade, plus a `ShadowMaterial`
+  plane for the key-light shadow. A lit floor catches specular glare from the rim lights at grazing angles and turns
+  light grey. **No light-grey floor and no visible horizon line, ever.**
+- Colour management: `THREE.ColorManagement.legacyMode = false` must be set before any material is created
+  (otherwise r147 treats hex colours as linear and every dark part renders ~2× too light).
 - Grounding: soft blob contact shadows under each tyre + the deck, plus a faint mirrored copy for a satin reflection.
 - Materials are **separate PBR materials**: satin metal frame, chrome stanchions, brushed alu, matte rubber,
   glossy glass, clearcoat red, emissive halo / tail / amber. Never one uniform plastic.
@@ -88,3 +92,20 @@ Animated parts (must stay named so the mirror copy can sync): `wR`, `wF` (wheel 
 1. Serve the repo (`python3 -m http.server`) and open it at 390×844 and 1280×800.
 2. Console has no errors; no horizontal scroll in RTL; every tab renders.
 3. Screenshot the 3D view (full + dash + halo + susp) and check every rule in sections 1–2 by eye.
+
+## 7. Bluetooth live mode (`js/ble-niu.js`)
+
+- **Read + notify only. Never write** to the controller: NIU control commands are proprietary and authenticated.
+- Decoded today: battery % (`0x2A19`) and device information (`0x180A`). Everything else is shown raw (HEX + ASCII)
+  in the GATT drawer; the "copy GATT report" output (serial number masked) is the input for writing a real parser
+  in `handle()`.
+- Live state: `S.live = true` → dashboard shows `LIVE`, battery comes from the scooter, simulated drain stops,
+  the D3 charge chart follows the real %. On disconnect everything returns to simulation.
+- Unsupported browsers (iOS Safari, Firefox, http) get a Hebrew hint (Bluefy on iPhone, Chrome/Edge elsewhere) — never an exception.
+
+## 8. Photo-based rebuild (pending)
+
+The owner asked for the procedural model to be rebuilt 1:1 from photos of their own KQi 300X. Until those photos are
+in the repo (`docs/photos/`), do not change the geometry by guesswork. When they arrive: write a short analysis of
+the photos first, then rebuild `buildScooter` from scratch, check every joint (no floating parts, both tyres touch
+y = 0), and update section 1 with the measured values.
