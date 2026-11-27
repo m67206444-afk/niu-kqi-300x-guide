@@ -24,25 +24,30 @@ Three.js is **r147**, loaded as an ES module through the import map in `index.ht
 (`three`, `three/addons/`). Do not bump the version casually: the procedural code
 uses r147 APIs (`outputEncoding`, `sRGBEncoding`, physically-incorrect light units).
 
-## 1. Geometry — NIU KQi 300X proportions (metres, scene units = 1 m)
+## 1. Geometry — built from the owner's photos of their KQi 300X (metres, 1 unit = 1 m)
 
-Origin: ground under the deck centre. +X = front, +Y = up, Z = width.
+The model in `js/scooter-3d.js` (section "NIU KQi 300X — built from the owner's photos") was rebuilt from
+scratch from 11 photos of the owner's scooter (side, front, rear, rear ¾, fork, cockpit, grips, display).
+Those photos are the source of truth; when in doubt, match them, not memory of other scooters.
 
-| Part | Spec | Rule |
-|---|---|---|
-| Wheels | 10.5×2.5″ tubeless → outer radius **R = 0.1335**, tyre width ≈ 0.064 | Axles at **x = ±0.47** (wheelbase ≈ 0.94) |
-| Tyre | Lathe profile, round shoulders, fat | **Smooth.** Tread only through a Canvas roughness + very shallow bump map. **Never** cubes/teeth on the tyre |
-| Rim | Dark grey, 5 double spokes, thin red pinstripe | Drilled brake **disc** + red **caliper** on each wheel |
-| Deck | ≈0.44 × 0.13 grip area, top ≈ 0.17 m off the ground, bevelled, small kick ramp at the tail | Battery belly underneath, side trims |
-| Rear end | Slim **swing arms** from deck end to the hub-motor axle, **thin round fender** (arc band), **diagonal metal strut**, **red brake light** at the fender tip | **Forbidden: any box / block / square bump above the rear wheel** |
-| Stem | Elliptical section (scale X ≈ 1.28), raked back **≈ 75° to the ground** (RAKE = 15° = 0.2618 rad) | Massive **fold collar + lever + red tab** at the bottom; small, subtle red `niu` logo |
-| Front suspension | **Hydraulic dual-tube**: two chrome stanchions sliding into thick lower sleeves, dust seals | Joined by **upper + lower triple clamps**; **thin front fender** between the legs |
-| Cockpit | Wide bar (≈ 0.52), right-hand **twist throttle**, brake lever(s), **amber indicators in both bar ends**, recessed tilted **LED display** in the centre, power button | |
-| Headlight | Round **hollow Halo** ring (torus) with black shell + glass centre | Glow = `Sprite` + `AdditiveBlending`, plus a `SpotLight` that only lights when the light is on |
-| Cables | Brake cables from lever to both calipers | `CatmullRomCurve3` + `TubeGeometry`, curved, black with red ferrules |
+Origin: ground under the deck centre. +X = front, +Y = up, Z = width (−Z = rider's left).
+Overall: length 1.17 · bar height ≈ 1.21 · wheels Ø 0.267 (R = 0.1335) · bar width ≈ 0.55 · deck top ≈ 0.16.
+Axles: front **x = +0.45**, rear **x = −0.43**. Both tyres touch y = 0 exactly.
 
-Animated parts (must stay named so the mirror copy can sync): `wR`, `wF` (wheel spin),
-`fold` (stem fold), `twist` (throttle), `lev` (brake lever).
+| Part | What the photos show → how it is built |
+|---|---|
+| Body | **One piece**: flat deck + **wide swan neck** (deck sweeps up in a long curve into the head tube, full deck width) + **raised tail** over the rear wheel. One side-profile `Shape` extruded 0.16 wide; caps (sides) = titanium-grey `panel`, outline (top/front/underside) = black `shell` |
+| Deck top | Black grip pad with chevron ribs + "MAKE LIFE ELECTRIC"; battery belly below |
+| Tail (rear) | Steep curved ramp up from the deck, black top with **red V chevron**, **black fold-latch hook**, white `niu`; **wide rounded red reflector / brake light** on the upper rear edge; vertical drop behind the tyre + black mud flap. It is a smooth continuation of the deck — **never a separate box/block** |
+| Rear axle | Black arms from the deck underside to the hub motor; **bulky black axle caps with orange side reflectors** |
+| Wheels | Fat smooth tyres (tread only via roughness/bump maps — never teeth), **black rim with red lip stripe**, 5 split silver spokes, drilled discs (front left, rear right), **red calipers** |
+| Fork | Thick black lower legs → **two chrome stanchions** → one wide triple clamp → **glossy black head tube with the triangle mark**; **grey angular front fender** |
+| Stem | Slim glossy black, rake 15° (≈ 75° to the ground), vertical white `niu` on both sides, amber side reflectors near the top; **fold collar + black lever at the base** (pulses red while folding); folds to the tail latch (`FOLD_MAX` 1.68 rad) |
+| Cockpit | Wide bar; **dark-grey ribbed matte grips**, right one split (twist throttle, `niu`); **switch pod with a cross-shaped 4-button pad on both sides**; **smoked transparent bar-end indicators** (amber inside); bell right; brake lever left; **red brake cables** |
+| Display | **Long, narrow, rounded glossy-black pod along the riding direction**, live canvas screen (speed, mode, 4 blue battery bars), round power button at the rear, black fold-hook loop hanging under the front |
+| Halo | Round hollow white ring + dark centre lens on the stem front under the bar, small reflector below; glow = `Sprite` + `AdditiveBlending` + `SpotLight` only when on |
+
+Animated parts keep their names (the mirror copy syncs by name): `wR`, `wF`, `fold`, `twist`, `lev`.
 
 ## 2. Studio scene
 
@@ -103,9 +108,7 @@ Animated parts (must stay named so the mirror copy can sync): `wR`, `wF` (wheel 
   the D3 charge chart follows the real %. On disconnect everything returns to simulation.
 - Unsupported browsers (iOS Safari, Firefox, http) get a Hebrew hint (Bluefy on iPhone, Chrome/Edge elsewhere) — never an exception.
 
-## 8. Photo-based rebuild (pending)
+## 8. Photos
 
-The owner asked for the procedural model to be rebuilt 1:1 from photos of their own KQi 300X. Until those photos are
-in the repo (`docs/photos/`), do not change the geometry by guesswork. When they arrive: write a short analysis of
-the photos first, then rebuild `buildScooter` from scratch, check every joint (no floating parts, both tyres touch
-y = 0), and update section 1 with the measured values.
+The owner's photos are not committed (they show their home). If the model needs more detail, ask the owner for
+a new photo of that part instead of guessing.
